@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تتبع الشحنات | برق الجنوب للخدمات اللوجستية</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-700.css">
+<style>
+:root{--navy:#0B2A5B;--navy2:#123B7A;--red:#C8102E;--bg:#F3F5F9;--card:#fff;--ink:#14213D;--mute:#667085;--line:#E3E8F0;
+--ok:#1F8A4C;--okbg:#E6F4EC;--warn:#B54708;--warnbg:#FEF0E1;--info:#175CD3;--infobg:#E8F0FD;--bad:#C8102E;--badbg:#FDE8EB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+header{background:var(--navy);color:#fff}
+.bar{max-width:980px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand svg{width:34px;height:34px}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.75;letter-spacing:.5px}
+.bar a{color:#fff;opacity:.85;text-decoration:none;font-size:14px}
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:36px 20px 90px;text-align:center;position:relative}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--red)}
+.hero h1{font-size:clamp(24px,5vw,34px);margin-bottom:6px}
+.hero p{opacity:.85}
+main{max-width:980px;margin:-60px auto 40px;padding:0 16px;position:relative}
+.login{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(11,42,91,.12);max-width:520px;margin:auto}
+.login label{font-weight:700;display:block;margin-bottom:8px}
+.row{display:flex;gap:10px}
+input{flex:1;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;direction:ltr;text-align:center;letter-spacing:1px;text-transform:uppercase;min-width:0}
+input:focus{outline:none;border-color:var(--navy2)}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer}
+.go{background:var(--red);color:#fff;padding:0 22px}
+.go:disabled{opacity:.6;cursor:wait}
+.hint{color:var(--mute);font-size:13px;margin-top:10px}
+.err{color:var(--bad);background:var(--badbg);border-radius:8px;padding:8px 12px;margin-top:12px;display:none;font-size:14px}
+.head{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(11,42,91,.10);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head h2{font-size:20px}
+.head .sub{color:var(--mute);font-size:13px}
+.out{background:transparent;color:var(--navy);border:2px solid var(--line);padding:8px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.stat b{font-size:24px;display:block;color:var(--navy)}
+.stat span{font-size:13px;color:var(--mute)}
+.ship{background:var(--card);border-radius:14px;border:1px solid var(--line);margin-bottom:14px;overflow:hidden}
+.ship-top{padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.bl{font-size:13px;color:var(--mute)}
+.bl b{display:block;font-size:18px;color:var(--ink);direction:ltr;text-align:right;letter-spacing:.5px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.s-ok{color:var(--ok);background:var(--okbg)}.s-info{color:var(--info);background:var(--infobg)}
+.s-warn{color:var(--warn);background:var(--warnbg)}.s-bad{color:var(--bad);background:var(--badbg)}
+.route{display:flex;align-items:center;gap:10px;padding:0 18px 6px}
+.port{flex:0 1 auto;font-weight:700;font-size:14px}
+.port small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.line{flex:1;height:2px;background:repeating-linear-gradient(to left,var(--line) 0 8px,transparent 8px 14px);position:relative;min-width:40px}
+.line i{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+.line i svg{width:15px;height:15px;fill:#fff}
+.steps{display:flex;padding:14px 18px 4px;gap:4px}
+.step{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.step::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.step.done::before{background:var(--navy2)}.step.now::before{background:var(--red)}
+.step.now{color:var(--ink);font-weight:700}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;padding:12px 18px 16px}
+.meta div{font-size:13px;color:var(--mute)}.meta b{display:block;color:var(--ink);font-size:15px}
+details{border-top:1px solid var(--line)}
+summary{padding:12px 18px;cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"＋"}details[open] summary::after{content:"－"}
+.tl{padding:4px 18px 16px;list-style:none}
+.tl li{position:relative;padding:0 22px 14px 0;border-right:2px solid var(--line);margin-right:6px}
+.tl li:last-child{border-color:transparent}
+.tl li::before{content:"";position:absolute;right:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy2)}
+.tl li:first-child::before{border-color:var(--red)}
+.tl .d{font-size:12px;color:var(--mute)}.tl .e{font-size:14px}
+.empty{color:var(--mute);font-size:14px;padding:0 18px 14px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 32px}
+footer a{color:var(--navy);text-decoration:none;direction:ltr;display:inline-block}
+#app{display:none}
+@media (max-width:520px){.row{flex-direction:column}.go{padding:12px}.step{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#C8102E"/><path d="M23 6 11 22h8l-3 12 13-17h-8z" fill="#fff"/></svg>
+    <div>برق الجنوب<small>BARQ AL JANOUB · LOGISTICS</small></div>
+  </div>
+  <a href="tel:07859706050">07859706050</a>
+</div></header>
+
+<section class="hero">
+  <h1>تتبع شحناتك</h1>
+  <p>أدخل رمز الزبون الخاص بك لعرض حالة جميع شحناتك</p>
+</section>
+
+<main>
+  <form class="login" id="login" autocomplete="off">
+    <label for="code">رمز الزبون</label>
+    <div class="row">
+      <input id="code" placeholder="BJC-XXXX-XXXX" spellcheck="false" required>
+      <button class="go" id="go" type="submit">عرض الشحنات</button>
+    </div>
+    <div class="err" id="err"></div>
+    <p class="hint">لا تملك رمزاً؟ تواصل معنا على 07859706050 أو info@barqj.com</p>
+  </form>
+
+  <section id="app">
+    <div class="head">
+      <div><h2 id="cname"></h2><div class="sub" id="gen"></div></div>
+      <button class="out" id="out" type="button">خروج</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<footer>
+  برق الجنوب للخدمات اللوجستية · بغداد، اليرموك<br>
+  <a href="mailto:info@barqj.com">info@barqj.com</a> · <a href="tel:07833885554">07833885554</a>
+</footer>
+
+<script>
+const EMBEDDED = /*EMBED*/null;
+const DATA_URL = "shipments.enc.json";
+const STAGES = ["تم الحجز","في ميناء الشحن","في البحر","وصلت ميناء الوصول","قيد التخليص","تم التسليم"];
+const STATUS_CLASS = {"تم التسليم":"s-ok","متأخرة":"s-bad","قيد التخليص":"s-warn","وصلت ميناء الوصول":"s-warn"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = c => c.replace(/[\s\-_]+/g,"").toUpperCase();
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+let dataCache = null;
+
+async function loadData(){
+  if (dataCache) return dataCache;
+  try {
+    const r = await fetch(DATA_URL + "?t=" + Date.now(), {cache:"no-store"});
+    if (r.ok) return dataCache = await r.json();
+  } catch(e) {}
+  if (EMBEDDED) return dataCache = EMBEDDED;
+  throw new Error("nodata");
+}
+
+async function decryptFor(code, data){
+  const enc = new TextEncoder();
+  const id = hex(await crypto.subtle.digest("SHA-256", enc.encode("bjc-id:" + code)));
+  const rec = data.records[id];
+  if (!rec) return null;
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:ub64(rec.s), iterations:data.iter, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64(rec.i)}, key, ub64(rec.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function fmtDate(d){
+  if (!d) return "—";
+  const t = new Date(d + "T00:00:00");
+  return isNaN(t) ? d : t.toLocaleDateString("ar-IQ", {year:"numeric", month:"long", day:"numeric"});
+}
+
+const shipIcon = '<svg viewBox="0 0 24 24"><path d="M3 13h18l-2.5 6.5H5.5zM6 12V7h5v5zm6 0V5h6v7z"/></svg>';
+
+function render(c, generated){
+  $("cname").textContent = c.name || "شحناتك";
+  $("gen").textContent = "آخر مزامنة للبيانات: " + generated;
+  const s = c.shipments;
+  const count = st => s.filter(x => x.status === st).length;
+  const active = s.filter(x => x.status !== "تم التسليم").length;
+  $("stats").innerHTML = [
+    ["إجمالي الشحنات", s.length], ["قيد النقل", active], ["تم التسليم", count("تم التسليم")],
+    ["الحاويات", s.reduce((a,x) => a + (parseInt(x.containers) || 0), 0)]
+  ].map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  const order = x => x.status === "تم التسليم" ? 1 : 0;
+  $("list").innerHTML = [...s].sort((a,b) => order(a) - order(b) || (b.updated||"").localeCompare(a.updated||"")).map(x => {
+    const idx = STAGES.indexOf(x.status);
+    const at = idx >= 0 ? idx : 2;
+    const late = x.status === "متأخرة";
+    const pos = 6 + (at / (STAGES.length - 1)) * 88;
+    const steps = STAGES.map((st,i) => `<div class="step ${i < at || (i===at && x.status==="تم التسليم") ? "done" : i === at ? "now" : ""}">${st}</div>`).join("");
+    const ev = (x.events || []).map(e => `<li><div class="d">${esc(fmtDate(e.date))}${e.place ? " · " + esc(e.place) : ""}</div><div class="e">${esc(e.event)}</div></li>`).join("");
+    return `<article class="ship">
+      <div class="ship-top">
+        <div class="bl">رقم البوليصة<b>${esc(x.bl)}</b></div>
+        <span class="pill ${STATUS_CLASS[x.status] || "s-info"}">${esc(x.status || "—")}</span>
+      </div>
+      <div class="route">
+        <div class="port"><small>ميناء الشحن</small>${esc(x.pol || "—")}</div>
+        <div class="line"><i style="right:${pos}%">${shipIcon}</i></div>
+        <div class="port" style="text-align:left"><small>ميناء الوصول</small>${esc(x.pod || "—")}</div>
+      </div>
+      ${late ? "" : `<div class="steps">${steps}</div>`}
+      <div class="meta">
+        <div>الحاويات<b><span dir="ltr">${esc(x.containers || "—")}${x.ctype ? " × " + esc(x.ctype) : ""}</span></b></div>
+        <div>الوصول المتوقع<b>${esc(fmtDate(x.eta))}</b></div>
+        <div>آخر تحديث<b>${esc(fmtDate(x.updated))}</b></div>
+      </div>
+      <details ${x.status !== "تم التسليم" ? "open" : ""}>
+        <summary>مسار الشحنة وآخر المستجدات</summary>
+        ${ev ? `<ul class="tl">${ev}</ul>` : `<p class="empty">لا توجد مستجدات بعد.</p>`}
+      </details>
+    </article>`;
+  }).join("") || `<p class="empty">لا توجد شحنات مسجّلة حالياً.</p>`;
+}
+
+function showErr(m){ const e = $("err"); e.textContent = m; e.style.display = m ? "block" : "none"; }
+
+$("login").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const code = norm($("code").value);
+  if (code.length < 4) return showErr("الرجاء إدخال الرمز كاملاً.");
+  showErr(""); $("go").disabled = true; $("go").textContent = "جارٍ البحث…";
+  try {
+    const data = await loadData();
+    const c = await decryptFor(code, data);
+    if (!c) { showErr("الرمز غير صحيح. تأكد منه أو تواصل معنا."); return; }
+    render(c, data.generated);
+    $("login").style.display = "none"; $("app").style.display = "block";
+    document.querySelector(".hero p").textContent = "حالة جميع شحناتك في مكان واحد";
+  } catch(e) {
+    showErr("تعذّر تحميل البيانات حالياً، حاول بعد قليل.");
+  } finally { $("go").disabled = false; $("go").textContent = "عرض الشحنات"; }
+});
+
+$("out").addEventListener("click", () => {
+  $("app").style.display = "none"; $("login").style.display = "block";
+  $("code").value = ""; $("list").innerHTML = "";
+  document.querySelector(".hero p").textContent = "أدخل رمز الزبون الخاص بك لعرض حالة جميع شحناتك";
+});
+</script>
+</body>
+</html>
