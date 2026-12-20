@@ -2,240 +2,525 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تتبع الشحنات | برق الجنوب للخدمات اللوجستية</title>
+<meta name="description" content="Barq Al Janoub Logistics Services — shipment tracking portal">
+<link rel="icon" type="image/png" href="assets/star.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/latin-700.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 <style>
-:root{--navy:#0B2A5B;--navy2:#123B7A;--red:#C8102E;--bg:#F3F5F9;--card:#fff;--ink:#14213D;--mute:#667085;--line:#E3E8F0;
---ok:#1F8A4C;--okbg:#E6F4EC;--warn:#B54708;--warnbg:#FEF0E1;--info:#175CD3;--infobg:#E8F0FD;--bad:#C8102E;--badbg:#FDE8EB}
+:root{
+  --navy:#1F3A7A;--navy-d:#142856;--navy-dd:#0D1C3F;--red:#E3242B;--red-d:#C01A20;
+  --bg:#F2F4F8;--card:#fff;--ink:#121A2E;--ink2:#3A4560;--mute:#6B7590;--line:#E2E7F0;--soft:#F6F8FC;
+  --ok:#1E8A4C;--okbg:#E5F4EC;--warn:#A85A00;--warnbg:#FFF3DF;--info:#1F3A7A;--infobg:#E9EEF9;--bad:#C01A20;--badbg:#FDE9EA;
+  --r:16px;--sh:0 1px 2px rgba(13,28,63,.06),0 8px 24px rgba(13,28,63,.07);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
-header{background:var(--navy);color:#fff}
-.bar{max-width:980px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.brand svg{width:34px;height:34px}
-.brand small{display:block;font-weight:400;font-size:12px;opacity:.75;letter-spacing:.5px}
-.bar a{color:#fff;opacity:.85;text-decoration:none;font-size:14px}
-.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:36px 20px 90px;text-align:center;position:relative}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--red)}
-.hero h1{font-size:clamp(24px,5vw,34px);margin-bottom:6px}
-.hero p{opacity:.85}
-main{max-width:980px;margin:-60px auto 40px;padding:0 16px;position:relative}
-.login{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(11,42,91,.12);max-width:520px;margin:auto}
-.login label{font-weight:700;display:block;margin-bottom:8px}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;font-size:15px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:500}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}.brand img{height:40px;width:auto}
+.brand span{display:flex;flex-direction:column;line-height:1;direction:ltr}
+.brand b{color:var(--navy);font-weight:700;font-size:19px;letter-spacing:2px;font-family:"Arial Narrow",Tajawal,Arial,sans-serif}
+.brand i{font-style:normal;color:var(--red);font-size:9.5px;letter-spacing:3.4px;margin-top:4px}
+.tools{display:flex;align-items:center;gap:10px}
+.lang{border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:700;font-size:13px;color:var(--navy)}
+.lang:hover{border-color:var(--navy)}
+.tel{font-size:13px;color:var(--mute);text-decoration:none}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#2C4FA0 0%,transparent 60%),linear-gradient(160deg,var(--navy) 0%,var(--navy-dd) 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--red),var(--red-d))}
+.hero .star{position:absolute;width:420px;opacity:.08;top:-60px;inset-inline-end:-80px;transform:rotate(-12deg);filter:brightness(0) invert(1)}
+.hero .wrap{padding-top:44px;padding-bottom:110px;position:relative}
+.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.2;font-weight:700}
+.hero p{opacity:.85;margin-top:8px;max-width:560px}
+.modes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modes span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:5px 12px;border-radius:999px;font-size:13px}
+.modes svg{width:16px;height:16px;fill:#fff}
+.login{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(13,28,63,.18);max-width:520px;margin:-80px auto 0;position:relative}
+.login label{font-weight:700;display:block;margin-bottom:10px;color:var(--ink2)}
 .row{display:flex;gap:10px}
-input{flex:1;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;direction:ltr;text-align:center;letter-spacing:1px;text-transform:uppercase;min-width:0}
-input:focus{outline:none;border-color:var(--navy2)}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer}
-.go{background:var(--red);color:#fff;padding:0 22px}
-.go:disabled{opacity:.6;cursor:wait}
-.hint{color:var(--mute);font-size:13px;margin-top:10px}
-.err{color:var(--bad);background:var(--badbg);border-radius:8px;padding:8px 12px;margin-top:12px;display:none;font-size:14px}
-.head{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(11,42,91,.10);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.head h2{font-size:20px}
-.head .sub{color:var(--mute);font-size:13px}
-.out{background:transparent;color:var(--navy);border:2px solid var(--line);padding:8px 14px;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.stat{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
-.stat b{font-size:24px;display:block;color:var(--navy)}
-.stat span{font-size:13px;color:var(--mute)}
-.ship{background:var(--card);border-radius:14px;border:1px solid var(--line);margin-bottom:14px;overflow:hidden}
-.ship-top{padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.bl{font-size:13px;color:var(--mute)}
-.bl b{display:block;font-size:18px;color:var(--ink);direction:ltr;text-align:right;letter-spacing:.5px}
-.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
-.s-ok{color:var(--ok);background:var(--okbg)}.s-info{color:var(--info);background:var(--infobg)}
-.s-warn{color:var(--warn);background:var(--warnbg)}.s-bad{color:var(--bad);background:var(--badbg)}
-.route{display:flex;align-items:center;gap:10px;padding:0 18px 6px}
-.port{flex:0 1 auto;font-weight:700;font-size:14px}
-.port small{display:block;font-weight:400;color:var(--mute);font-size:12px}
-.line{flex:1;height:2px;background:repeating-linear-gradient(to left,var(--line) 0 8px,transparent 8px 14px);position:relative;min-width:40px}
-.line i{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
-.line i svg{width:15px;height:15px;fill:#fff}
-.steps{display:flex;padding:14px 18px 4px;gap:4px}
-.step{flex:1;text-align:center;font-size:10.5px;line-height:1.3;color:var(--mute)}
-.step::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
-.step.done::before{background:var(--navy2)}.step.now::before{background:var(--red)}
-.step.now{color:var(--ink);font-weight:700}
-.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;padding:12px 18px 16px}
-.meta div{font-size:13px;color:var(--mute)}.meta b{display:block;color:var(--ink);font-size:15px}
-details{border-top:1px solid var(--line)}
-summary{padding:12px 18px;cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;list-style:none;display:flex;justify-content:space-between}
-summary::after{content:"＋"}details[open] summary::after{content:"－"}
-.tl{padding:4px 18px 16px;list-style:none}
-.tl li{position:relative;padding:0 22px 14px 0;border-right:2px solid var(--line);margin-right:6px}
-.tl li:last-child{border-color:transparent}
-.tl li::before{content:"";position:absolute;right:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy2)}
+.login input{flex:1;font:inherit;font-size:19px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;direction:ltr;text-align:center;letter-spacing:1.5px;text-transform:uppercase;min-width:0;background:var(--soft)}
+.login input:focus{outline:none;border-color:var(--navy);background:#fff}
+.go{background:var(--red);color:#fff;padding:0 24px;border-radius:12px;font-weight:700;white-space:nowrap}
+.go:hover{background:var(--red-d)}.go:disabled{opacity:.6;cursor:wait}
+.hint{color:var(--mute);font-size:13px;margin-top:12px}
+.err{color:var(--bad);background:var(--badbg);border-radius:10px;padding:9px 12px;margin-top:12px;display:none;font-size:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:34px auto 10px;max-width:900px}
+.feat{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.feat b{display:block;color:var(--navy);margin-bottom:2px}.feat span{color:var(--mute);font-size:14px}
+#app{display:none;padding:20px 0 40px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.who h2{font-size:22px;line-height:1.3}
+.who .sub{color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--infobg);color:var(--navy)}
+.badge.staff{background:var(--badbg);color:var(--red-d)}
+.out{border:1.5px solid var(--line);padding:8px 16px;border-radius:10px;font-weight:700;color:var(--navy);background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--sh);text-align:start;border:2px solid transparent;transition:.15s}
+.kpi:hover{transform:translateY(-1px)}.kpi.on{border-color:var(--navy)}
+.kpi b{font-size:28px;display:block;line-height:1.1;color:var(--navy)}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.k-port b{color:var(--warn)}.kpi.k-out b{color:#6A3FB5}.kpi.k-done b{color:var(--ok)}
+.sum{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-top:10px}
+.panel{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:14px 16px}
+.panel h3{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:8px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.mchip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--soft);border:2px solid transparent;font-weight:700;font-size:18px}
+.mchip.on{border-color:var(--navy);background:var(--infobg)}
+.mchip i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--navy)}
+.mchip i.air{background:#2C6FD6}.mchip i.road{background:#C9771B}
+.mchip i svg{width:18px;height:18px;fill:#fff}
+.mchip small{display:block;font-weight:400;color:var(--mute);font-size:12px;line-height:1}
+.units{display:flex;gap:18px;flex-wrap:wrap}
+.units div{min-width:70px}.units b{font-size:20px;color:var(--ink);display:block;line-height:1.2}.units span{font-size:12px;color:var(--mute)}
+.filters{display:flex;gap:10px;margin:18px 0 12px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:200px}
+.search input,.filters select{width:100%;font:inherit;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.filters select{width:auto;min-width:180px}
+.count{color:var(--mute);font-size:13px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.ship{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;text-align:start;display:flex;flex-direction:column;gap:12px;border:1.5px solid transparent;transition:.15s;width:100%}
+.ship:hover{border-color:#C8D2E8;transform:translateY(-1px)}
+.st{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mi{width:40px;height:40px;border-radius:12px;background:var(--navy);display:grid;place-items:center;flex:none}
+.mi svg{width:22px;height:22px;fill:#fff}
+.mi.air{background:#2C6FD6}.mi.road{background:#C9771B}
+.idn{flex:1;min-width:0}
+.idn small{color:var(--mute);font-size:12px;display:block}
+.idn b{font-size:17px;letter-spacing:.3px;display:block;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-info{color:var(--info);background:var(--infobg)}.p-warn{color:var(--warn);background:var(--warnbg)}
+.p-ok{color:var(--ok);background:var(--okbg)}.p-out{color:#6A3FB5;background:#F0EAFB}
+.route{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap;color:var(--ink2)}
+.route b{font-weight:700;color:var(--ink)}
+.route .ar{color:#A9B3C9}
+.route .tr{font-size:11px;background:var(--soft);border:1px dashed #C9D2E4;border-radius:6px;padding:0 6px;color:var(--mute)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:700}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#3F63B8);border-radius:3px}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);align-items:center;flex-wrap:wrap}
+.eta{font-weight:700;color:var(--navy)}
+.eta.late{color:var(--bad)}
+.notebar{background:var(--warnbg);color:#7A4300;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;display:flex;gap:6px}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+#detail{position:fixed;inset:0;background:rgba(13,28,63,.45);z-index:1000;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+.dsheet{background:var(--bg);max-width:1100px;margin:24px auto;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.dhead{background:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1001}
+.back{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+#map{height:380px;background:#DDE5F0;z-index:1;direction:ltr}
+.mapcap{background:#fff;padding:10px 18px;font-size:13px;color:var(--mute);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.mapcap b{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
+.dgrid .full{grid-column:1/-1}
+.box{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.box h4{font-size:15px;margin-bottom:12px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.box h4 .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.steps{list-style:none}
+.steps li{display:flex;gap:12px;position:relative;padding-bottom:14px;color:var(--mute);font-size:14px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;inset-inline-start:11px;top:24px;bottom:-2px;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .c{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;display:grid;place-items:center;position:relative;z-index:1;font-size:12px;font-weight:700}
+.steps li.done{color:var(--ink2)}.steps li.done .c{background:var(--navy);border-color:var(--navy);color:#fff}
+.steps li.done::before{background:var(--navy)}
+.steps li.now{color:var(--ink);font-weight:700}.steps li.now .c{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 0 0 5px rgba(227,36,43,.15)}
+.steps small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.info{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 18px}
+.info div{font-size:12px;color:var(--mute)}.info b{display:block;color:var(--ink);font-size:14px;font-weight:700;word-break:break-word}
+.cn{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cn span{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 8px;direction:ltr}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:700;color:var(--mute)}
+.tabs button.on{background:var(--navy);color:#fff}
+.tl{list-style:none}
+.tl li{position:relative;padding-inline-start:24px;padding-bottom:16px;border-inline-start:2px solid var(--line);margin-inline-start:6px}
+.tl li:last-child{border-color:transparent;padding-bottom:0}
+.tl li::before{content:"";position:absolute;inset-inline-start:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--navy)}
+.tl li.e-proc::before{border-color:#C9771B}
 .tl li:first-child::before{border-color:var(--red)}
-.tl .d{font-size:12px;color:var(--mute)}.tl .e{font-size:14px}
-.note{margin:4px 18px 8px;padding:10px 12px;border-radius:10px;background:#FFF6DB;border:1px solid #F5D77A;color:#7A5200;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
-.cn{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 14px;direction:ltr;justify-content:flex-end}
-.cn span{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;letter-spacing:.3px}
-.empty{color:var(--mute);font-size:14px;padding:0 18px 14px}
-footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 32px}
-footer a{color:var(--navy);text-decoration:none;direction:ltr;display:inline-block}
-#app{display:none}
-@media (max-width:520px){.row{flex-direction:column}.go{padding:12px}.step{font-size:10px}}
+.tl .d{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;padding:0 7px;border-radius:6px;background:var(--infobg);color:var(--navy);font-weight:700}
+.tag.proc{background:#FCEFD9;color:#8A5200}.tag.auto{background:#E8F6EE;color:var(--ok)}
+.tl .e{font-size:14px;margin-top:2px}
+.leaflet-container{font-family:inherit}
+.mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:3px solid #fff;box-shadow:0 4px 14px rgba(13,28,63,.4)}
+.mk svg{width:20px;height:20px;fill:#fff}
+.mk.air{background:#2C6FD6}.mk.road{background:#C9771B}
+.mk.pulse{animation:pl 2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(227,36,43,.5),0 4px 14px rgba(13,28,63,.4)}70%{box-shadow:0 0 0 16px rgba(227,36,43,0),0 4px 14px rgba(13,28,63,.4)}100%{box-shadow:0 0 0 0 rgba(227,36,43,0),0 4px 14px rgba(13,28,63,.4)}}
+.pt{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy)}
+.pt.end{border-color:var(--red)}
+footer{color:var(--mute);font-size:13px;padding:26px 16px 34px;text-align:center}
+footer a{color:var(--navy);text-decoration:none}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.sum{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .row{flex-direction:column}.go{padding:13px}
+  .kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:24px}
+  .list{grid-template-columns:1fr}
+  .dsheet{margin:0;border-radius:0;min-height:100%}
+  #map{height:300px}.tel{display:none}.brand img{height:34px}.brand b{font-size:16px}.brand i{font-size:8px;letter-spacing:2.6px}
+  .filters select{flex:1}
+}
 </style>
 </head>
 <body>
-<header><div class="bar">
-  <div class="brand">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#C8102E"/><path d="M23 6 11 22h8l-3 12 13-17h-8z" fill="#fff"/></svg>
-    <div>برق الجنوب<small>BARQ AL JANOUB · LOGISTICS</small></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/star.png" alt=""><span><b>BARQ AL JANOUB</b><i>LOGISTICS SERVICES</i></span></a>
+  <div class="tools">
+    <a class="tel ltr" href="tel:+9647859706050">+964 785 970 6050</a>
+    <button class="lang" id="lang" type="button">EN</button>
   </div>
-  <a href="tel:07859706050">07859706050</a>
 </div></header>
 
-<section class="hero">
-  <h1>تتبع شحناتك</h1>
-  <p>أدخل رمز الزبون الخاص بك لعرض حالة جميع شحناتك</p>
+<section id="welcome">
+  <div class="hero"><img class="star" src="assets/star.png" alt=""><div class="wrap">
+    <h1 data-t="heroTitle"></h1>
+    <p data-t="heroSub"></p>
+    <div class="modes"><span><svg viewBox="0 0 24 24"><use href="#i-sea"/></svg><b data-t="m_sea"></b></span><span><svg viewBox="0 0 24 24"><use href="#i-air"/></svg><b data-t="m_air"></b></span><span><svg viewBox="0 0 24 24"><use href="#i-road"/></svg><b data-t="m_road"></b></span></div>
+  </div></div>
+  <div class="wrap">
+    <form class="login" id="login" autocomplete="off">
+      <label for="code" data-t="codeLabel"></label>
+      <div class="row">
+        <input id="code" placeholder="BJC-XXXX-XXXX" spellcheck="false" autocapitalize="characters" required>
+        <button class="go" id="go" type="submit" data-t="show"></button>
+      </div>
+      <div class="err" id="err"></div>
+      <p class="hint" data-t="hint"></p>
+    </form>
+    <div class="features">
+      <div class="feat"><b data-t="f1"></b><span data-t="f1s"></span></div>
+      <div class="feat"><b data-t="f2"></b><span data-t="f2s"></span></div>
+      <div class="feat"><b data-t="f3"></b><span data-t="f3s"></span></div>
+    </div>
+  </div>
 </section>
 
-<main>
-  <form class="login" id="login" autocomplete="off">
-    <label for="code">رمز الزبون</label>
-    <div class="row">
-      <input id="code" placeholder="BJC-XXXX-XXXX" spellcheck="false" required>
-      <button class="go" id="go" type="submit">عرض الشحنات</button>
-    </div>
-    <div class="err" id="err"></div>
-    <p class="hint">لا تملك رمزاً؟ تواصل معنا على 07859706050 أو info@barqj.com</p>
-  </form>
+<main id="app"><div class="wrap">
+  <div class="bar">
+    <div class="who"><h2 id="cname"></h2><div class="sub"><span id="kind"></span><span id="gen"></span></div></div>
+    <button class="out" id="out" type="button" data-t="logout"></button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="sum">
+    <div class="panel"><h3 data-t="byMode"></h3><div class="mrow" id="modes"></div></div>
+    <div class="panel"><h3 data-t="volume"></h3><div class="units" id="units"></div></div>
+  </div>
+  <div class="filters">
+    <div class="search"><input id="q" type="search"></div>
+    <select id="cust" style="display:none"></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="list" id="list"></div>
+</div></main>
 
-  <section id="app">
-    <div class="head">
-      <div><h2 id="cname"></h2><div class="sub" id="gen"></div></div>
-      <button class="out" id="out" type="button">خروج</button>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div id="list"></div>
-  </section>
-</main>
+<div id="detail" role="dialog" aria-modal="true"><div class="dsheet">
+  <div class="dhead"><button class="back" id="back" type="button" aria-label="close">✕</button><div class="idn"><small id="dsub"></small><b id="dtitle" class="ltr" style="text-align:start"></b></div><span id="dpill"></span></div>
+  <div id="map"></div>
+  <div class="mapcap"><span id="poscap"></span><span id="dremain"></span></div>
+  <div class="dgrid" id="dbody"></div>
+</div></div>
 
 <footer>
-  برق الجنوب للخدمات اللوجستية · بغداد، اليرموك<br>
-  <a href="mailto:info@barqj.com">info@barqj.com</a> · <a href="tel:07833885554">07833885554</a>
+  <div data-t="footer"></div>
+  <div style="margin-top:4px"><a class="ltr" href="mailto:info@barqj.com">info@barqj.com</a> · <a class="ltr" href="tel:+9647833885554">+964 783 388 5554</a></div>
 </footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sea" viewBox="0 0 24 24"><path d="M4 14.5 3 10h3V6h4V3h4v3h4v4h3l-1 4.5c-1.1 0-2.1-.5-3-1.2-.9.7-2 1.2-3 1.2s-2.1-.5-3-1.2c-.9.7-2 1.2-3 1.2s-2.1-.5-3-1.2c-.6.5-1.3.9-2 1.1zM8 8v2h8V8zm-5 10c1.4 0 2.6-.5 3.5-1.3.9.8 2.1 1.3 3.5 1.3s2.6-.5 3.5-1.3c.9.8 2.1 1.3 3.5 1.3s2.6-.5 3.5-1.3l1 1.5c-1.2 1-2.8 1.6-4.5 1.6-1.2 0-2.4-.3-3.5-.9-1.1.6-2.3.9-3.5.9s-2.4-.3-3.5-.9c-1 .6-2.2.9-3.4.9z"/></symbol>
+  <symbol id="i-air" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><path d="M1 5h13v10h-1.2a3 3 0 0 0-5.6 0H1zm14 3h4l4 4.5V15h-1.2a3 3 0 0 0-5.6 0H15zm1.5 1.5V12h4.3l-2.2-2.5zM10 18a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm9 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></symbol>
+</svg>
 
 <script>
 const EMBEDDED = /*EMBED*/null;
 const DATA_URL = "shipments.enc.json";
-const STAGES = ["تم الحجز","في البحر","وصلت ميناء التفريغ","نقل بري","في المنفذ الحدودي","قيد التخليص","تم التسليم"];
-const STATUS_CLASS = {"تم التسليم":"s-ok","متأخرة":"s-bad","قيد التخليص":"s-warn","في المنفذ الحدودي":"s-warn"};
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm = c => c.replace(/[\s\-_]+/g,"").toUpperCase();
-const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
-let dataCache = null;
 
-async function loadData(){
-  if (dataCache) return dataCache;
-  try {
-    const r = await fetch(DATA_URL + "?t=" + Date.now(), {cache:"no-store"});
-    if (r.ok) return dataCache = await r.json();
-  } catch(e) {}
-  if (EMBEDDED) return dataCache = EMBEDDED;
-  throw new Error("nodata");
+const T = {
+ ar:{heroTitle:"تتبّع شحناتك من المنشأ حتى مخزنك",heroSub:"موقع الشحنة على الخريطة، مراحل الرحلة، وإجراءات التخليص في العراق — في مكان واحد.",
+  m_sea:"شحن بحري",m_air:"شحن جوي",m_road:"شحن بري",codeLabel:"رمز الدخول الخاص بك",show:"عرض الشحنات",
+  hint:"لا تملك رمزاً؟ تواصل معنا على 07859706050 أو info@barqj.com",
+  f1:"الشحنة على الخريطة",f1s:"سفينة أو طائرة أو شاحنة، مع مسار الرحلة",f2:"خط سير الإجراءات",f2s:"مراحل التخليص الجمركي حتى الإفراج",f3:"تحديث تلقائي",f3s:"كل ساعتين للجوي، وكل 4 ساعات للبحري والبري",
+  logout:"خروج",byMode:"حسب طريقة الشحن",volume:"حجم الشحنات",search:"ابحث برقم البوليصة أو الحجز أو الحاوية أو الحمولة",allCust:"كل الزبائن",
+  k_all:"كل الشحنات",k_booked:"قيد الحجز",k_transit:"في الطريق",k_port:"وصلت / قيد التخليص",k_out:"باتجاه المخزن",k_done:"تم التسليم",
+  containers:"حاوية",pallets:"باليت",packages:"طرد",weight:"كغم",shipCount:"شحنة",
+  kindGroup:"مجموعة",kindStaff:"لوحة الموظفين",kindCustomer:"زبون",synced:"آخر تحديث للبيانات",
+  results:n=>`${n} شحنة`,noRes:"لا توجد شحنات مطابقة.",wrong:"الرمز غير صحيح. تأكد منه أو تواصل معنا.",fail:"تعذّر تحميل البيانات حالياً، حاول بعد قليل.",
+  searching:"جارٍ البحث…",short:"الرجاء إدخال الرمز كاملاً.",
+  bl:"رقم البوليصة",booking:"رقم الحجز",track:"خط سير الشحنة",procs:"خط سير الإجراءات",details:"تفاصيل الشحنة",updates:"آخر المستجدات",
+  all:"الكل",tShip:"الشحنة",tProc:"الإجراءات",auto:"تلقائي",wt:"الوزن (كغم)",
+  goods:"طبيعة الحمولة",qty:"الكمية",ctype:"نوع الحاوية",carrier:"الناقل",vessel:{sea:"الباخرة",air:"رقم الرحلة",road:"الشاحنة"},
+  pol:{sea:"ميناء الشحن",air:"مطار الشحن",road:"نقطة الانطلاق"},pod:{sea:"ميناء التفريغ",air:"مطار الوصول",road:""},
+  transit:"بلد الترانزيت",border:"المعبر العراقي",dest:"الوجهة النهائية",etd:"تاريخ المغادرة",eta:"الوصول المتوقع",updated:"آخر تحديث",cnos:"أرقام الحاويات",
+  daysLeft:(n,p)=>n>0?`متبقٍ ${n} ${n==1?"يوم":n==2?"يومان":n<=10?"أيام":"يوماً"} للوصول إلى ${p}`:n==0?`الوصول المتوقع اليوم إلى ${p}`:`متأخرة ${-n} ${-n<=10&&-n>2?"أيام":"يوم"} عن موعد الوصول`,
+  posEst:"موقع تقديري حسب المرحلة والتواريخ",posTeam:"آخر موقع أبلغ به فريقنا",posAuto:s=>`الموقع حسب ${s}`,posNone:"لا يتوفر موقع على الخريطة",
+  noEv:"لا توجد مستجدات بعد.",footer:"برق الجنوب للخدمات اللوجستية · بغداد، اليرموك، محلة 614، زقاق 20",
+  stage:{booked:"تم الحجز",gate_in:{sea:"دخلت ميناء الشحن",air:"استُلمت في المطار",road:"تم التحميل"},departed:{sea:"أبحرت – في الطريق",air:"أقلعت – في الطريق",road:"انطلقت – في الطريق"},
+   arrived:{sea:"وصلت ميناء التفريغ",air:"وصلت مطار الوصول",road:"وصلت"},transit:"ترانزيت في بلد وسيط",border:"في المعبر العراقي",customs:"قيد إجراءات التخليص",out:"خرجت باتجاه مخزن الزبون",delivered:"تم التسليم"},
+  proc:{none:"لم تبدأ الإجراءات",docs:"تدقيق المستندات",declaration:"إعداد التصريح الجمركي",submitted:"تقديم التصريح",inspection:"الفحص والمعاينة",fees:"دفع الرسوم",released:"تم الإفراج"}},
+ en:{heroTitle:"Track your shipments from origin to your warehouse",heroSub:"Live map position, journey milestones and Iraq customs clearance — all in one place.",
+  m_sea:"Sea freight",m_air:"Air freight",m_road:"Road freight",codeLabel:"Your access code",show:"View shipments",
+  hint:"No code yet? Contact us on +964 785 970 6050 or info@barqj.com",
+  f1:"Shipment on the map",f1s:"Vessel, aircraft or truck, with its route",f2:"Clearance track",f2s:"Every customs step through release",f3:"Automatic updates",f3s:"Every 2 hours for air, every 4 hours for sea and road",
+  logout:"Sign out",byMode:"By transport mode",volume:"Volume",search:"Search by B/L, booking, container or cargo",allCust:"All customers",
+  k_all:"All shipments",k_booked:"Booked",k_transit:"In transit",k_port:"Arrived / clearance",k_out:"Out for delivery",k_done:"Delivered",
+  containers:"Containers",pallets:"Pallets",packages:"Packages",weight:"kg",shipCount:"Shipments",
+  kindGroup:"Group",kindStaff:"Staff dashboard",kindCustomer:"Customer",synced:"Data updated",
+  results:n=>`${n} shipment${n==1?"":"s"}`,noRes:"No matching shipments.",wrong:"Invalid code. Please check it or contact us.",fail:"Couldn't load data right now. Please try again shortly.",
+  searching:"Searching…",short:"Please enter the full code.",
+  bl:"B/L number",booking:"Booking no.",track:"Shipment journey",procs:"Clearance track",details:"Shipment details",updates:"Latest updates",
+  all:"All",tShip:"Shipment",tProc:"Clearance",auto:"Auto",wt:"Weight (kg)",
+  goods:"Cargo",qty:"Quantity",ctype:"Container type",carrier:"Carrier",vessel:{sea:"Vessel",air:"Flight",road:"Truck"},
+  pol:{sea:"Port of loading",air:"Origin airport",road:"Origin"},pod:{sea:"Port of discharge",air:"Destination airport",road:""},
+  transit:"Transit country",border:"Iraqi border",dest:"Final destination",etd:"Departure",eta:"ETA",updated:"Last update",cnos:"Container numbers",
+  daysLeft:(n,p)=>n>0?`${n} day${n==1?"":"s"} to ${p}`:n==0?`Arriving at ${p} today`:`${-n} day${n==-1?"":"s"} past ETA`,
+  posEst:"Estimated position from milestone and dates",posTeam:"Last position reported by our team",posAuto:s=>`Position via ${s}`,posNone:"No map position available",
+  noEv:"No updates yet.",footer:"Barq Al Janoub Logistics Services · Al-Yarmouk, District 614, Alley 20, Baghdad",
+  stage:{booked:"Booked",gate_in:{sea:"Gate-in at port",air:"Received at airport",road:"Loaded"},departed:{sea:"Sailed – in transit",air:"Departed – in flight",road:"Departed – on the road"},
+   arrived:{sea:"Arrived at port",air:"Arrived at airport",road:"Arrived"},transit:"In transit country",border:"At Iraqi border",customs:"Customs clearance",out:"Out for delivery",delivered:"Delivered"},
+  proc:{none:"Not started",docs:"Document check",declaration:"Declaration prepared",submitted:"Declaration submitted",inspection:"Inspection",fees:"Duties paid",released:"Released"}}
+};
+const PROC_ORDER=["none","docs","declaration","submitted","inspection","fees","released"];
+const STAGE_ORDER=["booked","gate_in","departed","arrived","transit","border","customs","out","delivered"];
+const GROUPS={booked:["booked","gate_in"],transit:["departed","transit"],port:["arrived","border","customs"],out:["out"],done:["delivered"]};
+let lang=(()=>{try{return localStorage.getItem("bjc-lang")||"ar"}catch(e){return "ar"}})();
+const t=k=>T[lang][k];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=(o,mode)=>typeof o==="string"?o:(o&&o[mode])||"";
+const pn=p=>p?(lang==="ar"?p.ar:p.n):"";
+const tc=s=>lang==="en"&&s.transit_en?s.transit_en:s.transit;
+const nt=s=>lang==="en"&&s.note_en?s.note_en:s.note;
+const gd=s=>lang==="en"&&s.goods_en?s.goods_en:s.goods;
+const stageLabel=(k,mode)=>pick(T[lang].stage[k],mode);
+const icon=m=>`<svg viewBox="0 0 24 24"><use href="#i-${m}"/></svg>`;
+const arrow=()=>`<span class="ar">${lang==="ar"?"←":"→"}</span>`;
+const loc=()=>lang==="ar"?"ar-IQ-u-nu-latn":"en-GB";
+function fmtDate(d){if(!d)return "—";const x=new Date(d.length<=10?d+"T00:00:00":d);if(isNaN(x))return d;return x.toLocaleDateString(loc(),{year:"numeric",month:"short",day:"numeric"});}
+function fmtDT(d){if(!d)return "";const x=new Date(d);if(isNaN(x))return d;return x.toLocaleString(loc(),{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function daysTo(d){if(!d)return null;const x=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((x-n)/864e5);}
+
+const state={data:null,filter:"all",mode:null,q:"",cust:"",open:null,generated:""};
+function applyI18n(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("lang").textContent=lang==="ar"?"EN":"عربي";$("q").placeholder=t("search");
+  document.title=lang==="ar"?"تتبع الشحنات | برق الجنوب للخدمات اللوجستية":"Shipment Tracking | Barq Al Janoub Logistics";
+  if(state.data){renderApp();if(state.open!=null)openDetail(state.open,true);}
 }
 
-async function decryptFor(code, data){
-  const enc = new TextEncoder();
-  const id = hex(await crypto.subtle.digest("SHA-256", enc.encode("bjc-id:" + code)));
-  const rec = data.records[id];
-  if (!rec) return null;
-  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:ub64(rec.s), iterations:data.iter, hash:"SHA-256"},
-    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
-  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64(rec.i)}, key, ub64(rec.c));
+const norm=c=>c.replace(/[\s\-_]+/g,"").toUpperCase();
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+let cache=null;
+async function loadData(){
+  if(cache)return cache;
+  try{const r=await fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"});if(r.ok)return cache=await r.json();}catch(e){}
+  if(EMBEDDED)return cache=EMBEDDED;throw new Error("nodata");
+}
+async function decryptFor(code,data){
+  const enc=new TextEncoder();
+  const id=hex(await crypto.subtle.digest("SHA-256",enc.encode("bjc-id:"+code)));
+  const rec=data.records[id];if(!rec)return null;
+  const base=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub64(rec.s),iterations:data.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(rec.i)},key,ub64(rec.c));
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-function fmtDate(d){
-  if (!d) return "—";
-  const t = new Date(d + "T00:00:00");
-  return isNaN(t) ? d : t.toLocaleDateString("ar-IQ", {year:"numeric", month:"long", day:"numeric"});
+function stepsFor(s){
+  const st=["booked","gate_in","departed"];
+  const hub=s.transit&&!s.border&&s.mode!=="road";
+  if(hub)st.push("transit");
+  if(s.mode!=="road")st.push("arrived");
+  if(s.transit&&!hub)st.push("transit");
+  if(s.border)st.push("border");
+  st.push("customs","out","delivered");
+  if(!st.includes(s.stage)){let i=st.findIndex(k=>STAGE_ORDER.indexOf(k)>STAGE_ORDER.indexOf(s.stage));st.splice(i<0?st.length:i,0,s.stage);}
+  return st;
+}
+const groupOf=k=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(k));
+function pillClass(s){const g=groupOf(s.stage);return g==="done"?"p-ok":g==="port"?"p-warn":g==="out"?"p-out":"p-info";}
+function progress(s){const st=stepsFor(s);return Math.max(4,Math.round((st.indexOf(s.stage)/(st.length-1))*100));}
+function nextPoint(s){return s.mode==="road"?(s.border||s.dest):s.pod;}
+const showsEta=s=>["booked","gate_in","departed"].includes(s.stage)&&s.eta;
+
+function visible(){
+  return state.data.shipments.filter(s=>(state.filter==="all"||GROUPS[state.filter].includes(s.stage))&&(!state.mode||s.mode===state.mode)
+    &&(!state.cust||s.cname===state.cust)
+    &&(!state.q||[s.bl,s.booking,s.goods,s.vessel,s.cname,s.cname_en,...(s.cnos||[])].join(" ").toUpperCase().includes(state.q.toUpperCase())));
+}
+function renderApp(){
+  const d=state.data,sh=d.shipments;
+  $("cname").textContent=(lang==="en"&&d.name_en)||d.name;
+  $("kind").innerHTML=`<span class="badge ${d.kind==="staff"?"staff":""}">${t(d.kind==="group"?"kindGroup":d.kind==="staff"?"kindStaff":"kindCustomer")}</span>`;
+  $("gen").textContent=`${t("synced")}: ${fmtDT(state.generated)}`;
+  const cnt=g=>g==="all"?sh.length:sh.filter(s=>GROUPS[g].includes(s.stage)).length;
+  const ks=[["all","k_all",""],["transit","k_transit",""],["port","k_port","k-port"],["booked","k_booked",""],["out","k_out","k-out"],["done","k_done","k-done"]];
+  $("kpis").innerHTML=ks.map(([g,l,c])=>`<button class="kpi ${c} ${state.filter===g?"on":""}" data-f="${g}"><b>${cnt(g)}</b><span>${t(l)}</span></button>`).join("");
+  $("modes").innerHTML=["sea","air","road"].map(m=>`<button class="mchip ${state.mode===m?"on":""}" data-m="${m}"><i class="${m}">${icon(m)}</i><span>${sh.filter(s=>s.mode===m).length}<small>${t("m_"+m)}</small></span></button>`).join("");
+  const sum=k=>sh.filter(s=>s.pack===k).reduce((a,s)=>a+(parseFloat(s.qty)||0),0);
+  const wt=sh.reduce((a,s)=>a+(parseFloat(s.weight)||0),0);
+  const u=[[sh.length,t("shipCount")],[sum("حاوية"),t("containers")],[sum("باليت"),t("pallets")],[sum("طرد"),t("packages")]];
+  if(wt)u.push([Math.round(wt).toLocaleString("en-US"),t("weight")]);
+  $("units").innerHTML=u.filter(([v],i)=>i===0||v).map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+  const cs=[...new Set(sh.map(s=>s.cname).filter(Boolean))],sel=$("cust");
+  if(d.kind!=="customer"&&cs.length>1){sel.style.display="";sel.innerHTML=`<option value="">${t("allCust")}</option>`+cs.map(c=>{const s=sh.find(x=>x.cname===c);return `<option value="${esc(c)}" ${state.cust===c?"selected":""}>${esc(lang==="en"&&s.cname_en||c)}</option>`}).join("");}
+  else sel.style.display="none";
+  renderList();
+}
+function routeHtml(s){
+  const r=[`<b>${esc(pn(s.pol)||"—")}</b>`];
+  if(s.mode!=="road"&&s.pod)r.push(arrow(),`<b>${esc(pn(s.pod))}</b>`);
+  if(s.transit)r.push(`<span class="tr">${esc(tc(s))}</span>`);
+  if(s.border)r.push(arrow(),`<b>${esc(pn(s.border))}</b>`);
+  if(s.dest)r.push(arrow(),`<b>${esc(pn(s.dest))}</b>`);
+  return r.join(" ");
+}
+function card(s,i){
+  const n=daysTo(s.eta),q=[s.qty,lang==="ar"?s.pack:s.pack_en,s.ctype].filter(Boolean).join(" ");
+  return `<button class="ship" data-i="${i}">
+    <div class="st"><div class="mi ${s.mode}">${icon(s.mode)}</div>
+      <div class="idn"><small>${esc(s.cname?((lang==="en"&&s.cname_en)||s.cname):(s.bl?t("bl"):t("booking")))}</small><b class="ltr" style="text-align:start">${esc(s.bl||s.booking)}</b></div>
+      <span class="pill ${pillClass(s)}">${esc(stageLabel(s.stage,s.mode))}</span></div>
+    <div class="route">${routeHtml(s)}</div>
+    ${s.note?`<div class="notebar">⚠︎ <span>${esc(nt(s))}</span></div>`:""}
+    <div class="meta">${s.goods?`<span><b>${esc(gd(s))}</b></span>`:""}${q?`<span>${esc(q)}</span>`:""}</div>
+    <div class="prog"><i style="width:${progress(s)}%"></i></div>
+    <div class="foot"><span>${t("updated")}: ${fmtDate(s.updated)}</span>${showsEta(s)?`<span class="eta ${n<0?"late":""}">${esc(t("daysLeft")(n,pn(nextPoint(s))))}</span>`:`<span>${esc(T[lang].proc[s.proc]||"")}</span>`}</div>
+  </button>`;
+}
+function renderList(){
+  const v=visible(),all=state.data.shipments;
+  $("count").textContent=t("results")(v.length);
+  $("list").innerHTML=v.length?v.map(s=>card(s,all.indexOf(s))).join(""):`<p class="empty">${t("noRes")}</p>`;
 }
 
-const truckIcon = '<svg viewBox="0 0 24 24"><path d="M2 6h12v9H2zm13 3h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
-const shipIcon = '<svg viewBox="0 0 24 24"><path d="M3 13h18l-2.5 6.5H5.5zM6 12V7h5v5zm6 0V5h6v7z"/></svg>';
-
-function render(c, generated){
-  $("cname").textContent = c.name || "شحناتك";
-  $("gen").textContent = "آخر مزامنة للبيانات: " + generated;
-  const s = c.shipments;
-  const count = st => s.filter(x => x.status === st).length;
-  const active = s.filter(x => x.status !== "تم التسليم").length;
-  $("stats").innerHTML = [
-    ["إجمالي الشحنات", s.length], ["قيد النقل", active], ["تم التسليم", count("تم التسليم")],
-    ["الحاويات", s.reduce((a,x) => a + (parseInt(x.containers) || 0), 0)]
-  ].map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-
-  const order = x => x.status === "تم التسليم" ? 1 : 0;
-  $("list").innerHTML = [...s].sort((a,b) => order(a) - order(b) || (b.updated||"").localeCompare(a.updated||"")).map(x => {
-    const idx = STAGES.indexOf(x.status);
-    const at = idx >= 0 ? idx : 2;
-    const late = x.status === "متأخرة";
-    const land = x.dest && at >= 3;
-    const pos = land ? 6 + ((at - 3) / 3) * 88 : 6 + (Math.min(at, 2) / (x.dest ? 2 : STAGES.length - 1)) * 88;
-    const icon = `<i style="right:${pos}%">${land ? truckIcon : shipIcon}</i>`;
-    const steps = STAGES.map((st,i) => `<div class="step ${i < at || (i===at && x.status==="تم التسليم") ? "done" : i === at ? "now" : ""}">${st}</div>`).join("");
-    const ev = (x.events || []).map(e => `<li><div class="d">${esc(fmtDate(e.date))}${e.place ? " · " + esc(e.place) : ""}</div><div class="e">${esc(e.event)}</div></li>`).join("");
-    return `<article class="ship">
-      <div class="ship-top">
-        <div class="bl">رقم البوليصة<b>${esc(x.bl)}</b></div>
-        <span class="pill ${STATUS_CLASS[x.status] || "s-info"}">${esc(x.status || "—")}</span>
-      </div>
-      <div class="route">
-        <div class="port"><small>ميناء الشحن</small>${esc(x.pol || "—")}</div>
-        <div class="line">${land ? "" : icon}</div>
-        <div class="port" style="text-align:left"><small>ميناء التفريغ</small>${esc(x.pod || "—")}</div>${x.dest ? `<div class="line">${land ? icon : ""}</div><div class="port" style="text-align:left"><small>الوجهة</small>${esc(x.dest)}</div>` : ""}
-      </div>
-      ${x.note ? `<div class="note"><span>⚠︎</span><span>${esc(x.note)}</span></div>` : ""}
-      ${late ? "" : `<div class="steps">${steps}</div>`}
-      <div class="meta">
-        <div>الحاويات<b><span dir="ltr">${esc(x.containers || "—")}${x.ctype ? " × " + esc(x.ctype) : ""}</span></b></div>
-        ${x.goods ? `<div style="grid-column:1/-1">البضاعة<b>${esc(x.goods)}</b></div>` : ""}
-        ${x.vessel ? `<div>الباخرة<b dir="ltr" style="text-align:right">${esc(x.vessel)}</b></div>` : ""}
-        ${x.etd ? `<div>تاريخ الشحن<b>${esc(fmtDate(x.etd))}</b></div>` : ""}
-        ${x.eta ? `<div>الوصول المتوقع<b>${esc(fmtDate(x.eta))}</b></div>` : ""}
-        <div>آخر تحديث<b>${esc(fmtDate(x.updated))}</b></div>
-      </div>
-      ${(x.cnos||[]).length ? `<details><summary>أرقام الحاويات (${x.cnos.length})</summary><div class="cn">${x.cnos.map(n=>`<span>${esc(n)}</span>`).join("")}</div></details>` : ""}
-      <details ${x.status !== "تم التسليم" ? "open" : ""}>
-        <summary>مسار الشحنة وآخر المستجدات</summary>
-        ${ev ? `<ul class="tl">${ev}</ul>` : `<p class="empty">لا توجد مستجدات بعد.</p>`}
-      </details>
-    </article>`;
-  }).join("") || `<p class="empty">لا توجد شحنات مسجّلة حالياً.</p>`;
+let map=null,layers=null;
+function along(pts,f){
+  if(!pts||pts.length<2)return pts&&pts[0];
+  const seg=[];let tot=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}
+  let x=f*tot;for(let i=0;i<seg.length;i++){if(x<=seg[i]){const r=seg[i]?x/seg[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*r,pts[i][1]+(pts[i+1][1]-pts[i][1])*r];}x-=seg[i];}
+  return pts[pts.length-1];
 }
+const ll=p=>p&&p.lat!=null?[p.lat,p.lon]:null;
+function position(s){
+  if(s.manual)return{p:[s.manual.lat,s.manual.lon],src:"team",label:lang==="ar"?s.manual.label:(s.manual.label_en||s.manual.label)};
+  if(s.auto&&s.auto.lat!=null)return{p:[s.auto.lat,s.auto.lon],src:"auto",label:s.auto.source,time:s.auto.time};
+  const pol=ll(s.pol),pod=ll(s.pod),bor=ll(s.border),dst=ll(s.dest),k=s.stage;let p=null;
+  if(k==="booked"||k==="gate_in")p=pol;
+  else if(k==="departed"){let f=.5;if(s.etd&&s.eta){const a=new Date(s.etd),b=new Date(s.eta),n=new Date();f=Math.min(.95,Math.max(.05,(n-a)/(b-a)));}p=s.leg?along(s.leg,f):pol;}
+  else if(k==="arrived")p=pod||pol;
+  else if(k==="transit")p=(pod&&bor)?along([pod,bor],.5):(pod||bor);
+  else if(k==="border")p=bor||pod;
+  else if(k==="customs")p=bor||pod||dst;
+  else if(k==="out"){const a=bor||pod;p=a&&dst?along([a,dst],.5):dst;}
+  else if(k==="delivered")p=dst||pod;
+  return p?{p,src:"est"}:null;
+}
+function drawMap(s){
+  const pos=position(s);
+  $("poscap").innerHTML=pos?(pos.src==="team"?`${t("posTeam")}${pos.label?": <b>"+esc(pos.label)+"</b>":""}`:pos.src==="auto"?`${esc(t("posAuto")(pos.label))}${pos.time?" · "+fmtDT(pos.time):""}`:t("posEst")):t("posNone");
+  if(!window.L){setTimeout(()=>drawMap(s),300);return;}
+  if(!map){map=L.map("map",{worldCopyJump:true});
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'}).addTo(map);
+    layers=L.layerGroup().addTo(map);}
+  layers.clearLayers();
+  const pts=[],ext=[],pol=ll(s.pol),pod=ll(s.pod),bor=ll(s.border),dst=ll(s.dest);
+  const pt=(p,end,name)=>{if(!p)return;pts.push(p);L.marker(p,{icon:L.divIcon({className:"",html:`<div class="pt ${end?"end":""}"></div>`,iconSize:[12,12],iconAnchor:[6,6]})}).bindTooltip(esc(name)).addTo(layers);};
+  const legEnd=s.mode==="road"?(bor||dst):pod;
+  const main=s.leg||(pol&&legEnd?[pol,legEnd]:null);
+  if(main)ext.push(...main);
+  if(main)L.polyline(main,{color:"#1F3A7A",weight:3,opacity:.85,dashArray:s.mode==="air"?"6 8":null}).addTo(layers);
+  const tail=[s.mode==="road"?bor:pod,s.mode==="road"?null:bor,dst].filter(Boolean);
+  if(tail.length>1)L.polyline(tail,{color:"#C9771B",weight:3,opacity:.9,dashArray:"4 6"}).addTo(layers);
+  pt(pol,false,pn(s.pol));if(s.mode!=="road")pt(pod,false,pn(s.pod));pt(bor,false,pn(s.border));pt(dst,true,pn(s.dest));
+  if(pos){const onLand=s.mode==="road"||["transit","border","customs","out","delivered"].includes(s.stage);const m=onLand?"road":s.mode;
+    L.marker(pos.p,{zIndexOffset:1000,icon:L.divIcon({className:"",html:`<div class="mk ${m} ${s.stage!=="delivered"?"pulse":""}">${icon(m)}</div>`,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(layers);pts.push(pos.p);}
+  const land=["transit","border","customs","out","delivered"].includes(s.stage)&&s.mode!=="road";
+  const fit=land?[...tail,...(pos?[pos.p]:[])]:[...pts,...ext];
+  setTimeout(()=>{map.invalidateSize();if(fit.length>1)map.fitBounds(L.latLngBounds(fit).pad(.25),{maxZoom:7});else if(pts.length)map.setView(pts[0],6);else map.setView([30,45],3);},80);
+}
+function openDetail(i,keep){
+  const s=state.data.shipments[i];state.open=i;
+  $("dtitle").textContent=s.bl||s.booking;
+  $("dsub").textContent=[s.cname&&((lang==="en"&&s.cname_en)||s.cname),t("m_"+s.mode),s.carrier].filter(Boolean).join(" · ");
+  $("dpill").innerHTML=`<span class="pill ${pillClass(s)}">${esc(stageLabel(s.stage,s.mode))}</span>`;
+  const n=daysTo(s.eta);$("dremain").innerHTML=showsEta(s)?`<b class="eta ${n<0?"late":""}">${esc(t("daysLeft")(n,pn(nextPoint(s))))}</b>`:"";
+  const st=stepsFor(s),cur=st.indexOf(s.stage),fin=s.stage==="delivered";
+  const steps=st.map((k,j)=>{
+    let sub="";
+    if(k==="booked"&&s.booking)sub=`${t("booking")}: <span class="ltr">${esc(s.booking)}</span>`;
+    else if(k==="gate_in")sub=esc(pn(s.pol));
+    else if(k==="departed"&&s.etd)sub=fmtDate(s.etd);
+    else if(k==="arrived")sub=esc(pn(s.pod))+(s.eta&&j>cur?` · ${t("eta")} ${fmtDate(s.eta)}`:"");
+    else if(k==="transit")sub=esc(tc(s));else if(k==="border")sub=esc(pn(s.border));
+    else if(k==="out"||k==="delivered")sub=esc(pn(s.dest));
+    const dn=j<cur||(fin&&j===cur);
+    return `<li class="${dn?"done":j===cur?"now":""}"><span class="c">${dn?"✓":j+1}</span><span>${esc(stageLabel(k,s.mode))}<small>${sub}</small></span></li>`;}).join("");
+  const pc=PROC_ORDER.indexOf(s.proc),rel=s.proc==="released";
+  const procs=PROC_ORDER.slice(1).map((k,j)=>{const jj=j+1,dn=jj<pc||(rel&&jj===pc);return `<li class="${dn?"done":jj===pc?"now":""}"><span class="c">${dn?"✓":jj}</span><span>${esc(T[lang].proc[k])}</span></li>`;}).join("");
+  const q=[s.qty,lang==="ar"?s.pack:s.pack_en].filter(Boolean).join(" ");
+  const inf=[[t("bl"),s.bl,1],[t("booking"),s.booking,1],[t("goods"),gd(s)],[t("qty"),q],[t("ctype"),s.ctype,1],[pick(T[lang].vessel,s.mode),s.vessel,1],[t("carrier"),s.carrier,1],
+    [pick(T[lang].pol,s.mode),pn(s.pol)],[pick(T[lang].pod,s.mode),s.mode!=="road"?pn(s.pod):""],[t("transit"),tc(s)],[t("border"),pn(s.border)],[t("dest"),pn(s.dest)],
+    [t("etd"),s.etd&&fmtDate(s.etd)],[t("eta"),s.eta&&fmtDate(s.eta)],[t("updated"),fmtDate(s.updated)],[t("wt"),s.weight&&Number(s.weight).toLocaleString("en-US")]]
+    .filter(([l,v])=>l&&v).map(([l,v,ltr])=>`<div>${esc(l)}<b class="${ltr?"ltr":""}" style="text-align:start">${esc(v)}</b></div>`).join("");
+  const cn=(s.cnos||[]).length?`<div style="grid-column:1/-1;margin-top:4px">${t("cnos")} (${s.cnos.length})<div class="cn">${s.cnos.map(c=>`<span>${esc(c)}</span>`).join("")}</div></div>`:"";
+  $("dbody").innerHTML=`
+    ${s.note?`<div class="full notebar" style="font-size:14px;padding:12px 14px">⚠︎ <span>${esc(nt(s))}</span></div>`:""}
+    <div class="box"><h4><span class="dot"></span>${t("track")}</h4><ul class="steps">${steps}</ul></div>
+    <div class="box"><h4><span class="dot" style="background:#C9771B"></span>${t("procs")}</h4><ul class="steps">${procs}</ul></div>
+    <div class="box full"><h4>${t("updates")}</h4><div class="tabs" id="evtabs"><button class="on" data-e="">${t("all")}</button><button data-e="ship">${t("tShip")}</button><button data-e="proc">${t("tProc")}</button></div><ul class="tl" id="evlist"></ul></div>
+    <div class="box full"><h4>${t("details")}</h4><div class="info">${inf}${cn}</div></div>`;
+  renderEvents(s,"");
+  $("evtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$("evtabs").children].forEach(x=>x.classList.toggle("on",x===b));renderEvents(s,b.dataset.e);};
+  $("detail").style.display="block";document.body.style.overflow="hidden";
+  if(!keep){$("detail").scrollTop=0;try{history.pushState({d:1},"")}catch(e){}}
+  drawMap(s);
+}
+function renderEvents(s,f){
+  const ev=(s.events||[]).filter(e=>!f||e.type===f);
+  const pl=e=>lang==="ar"?e.place:(e.place_en||e.place);
+  $("evlist").innerHTML=ev.length?ev.map(e=>`<li class="e-${e.type}"><div class="d"><span>${fmtDate(e.date)}</span>${pl(e)?`<span>· ${esc(pl(e))}</span>`:""}<span class="tag ${e.type}">${e.type==="proc"?t("tProc"):t("tShip")}</span>${e.src==="auto"?`<span class="tag auto">${t("auto")}</span>`:""}</div><div class="e">${esc(lang==="en"&&e.event_en?e.event_en:e.event)}</div></li>`).join(""):`<li style="border:0;padding:0;color:var(--mute)">${t("noEv")}</li>`;
+}
+function closeDetail(){$("detail").style.display="none";document.body.style.overflow="";state.open=null;}
 
-function showErr(m){ const e = $("err"); e.textContent = m; e.style.display = m ? "block" : "none"; }
-
-$("login").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const code = norm($("code").value);
-  if (code.length < 4) return showErr("الرجاء إدخال الرمز كاملاً.");
-  showErr(""); $("go").disabled = true; $("go").textContent = "جارٍ البحث…";
-  try {
-    const data = await loadData();
-    const c = await decryptFor(code, data);
-    if (!c) { showErr("الرمز غير صحيح. تأكد منه أو تواصل معنا."); return; }
-    render(c, data.generated);
-    $("login").style.display = "none"; $("app").style.display = "block";
-    document.querySelector(".hero p").textContent = "حالة جميع شحناتك في مكان واحد";
-  } catch(e) {
-    showErr("تعذّر تحميل البيانات حالياً، حاول بعد قليل.");
-  } finally { $("go").disabled = false; $("go").textContent = "عرض الشحنات"; }
+function showErr(m){const e=$("err");e.textContent=m;e.style.display=m?"block":"none";}
+$("login").addEventListener("submit",async ev=>{
+  ev.preventDefault();const code=norm($("code").value);
+  if(code.length<6)return showErr(t("short"));
+  showErr("");$("go").disabled=true;$("go").textContent=t("searching");
+  try{const data=await loadData();const c=await decryptFor(code,data);
+    if(!c){showErr(t("wrong"));return;}
+    Object.assign(state,{data:c,generated:data.generated,filter:"all",mode:null,q:"",cust:""});$("q").value="";
+    renderApp();$("welcome").style.display="none";$("app").style.display="block";window.scrollTo(0,0);
+  }catch(e){console.error(e);showErr(t("fail"));}
+  finally{$("go").disabled=false;$("go").textContent=t("show");}
 });
-
-$("out").addEventListener("click", () => {
-  $("app").style.display = "none"; $("login").style.display = "block";
-  $("code").value = ""; $("list").innerHTML = "";
-  document.querySelector(".hero p").textContent = "أدخل رمز الزبون الخاص بك لعرض حالة جميع شحناتك";
-});
+$("out").onclick=()=>{state.data=null;$("app").style.display="none";$("welcome").style.display="";$("code").value="";$("list").innerHTML="";};
+$("kpis").onclick=e=>{const b=e.target.closest(".kpi");if(!b)return;state.filter=b.dataset.f;renderApp();};
+$("modes").onclick=e=>{const b=e.target.closest(".mchip");if(!b)return;state.mode=state.mode===b.dataset.m?null:b.dataset.m;renderApp();};
+$("q").oninput=e=>{state.q=e.target.value.trim();renderList();};
+$("cust").onchange=e=>{state.cust=e.target.value;renderList();};
+$("list").onclick=e=>{const b=e.target.closest(".ship");if(b)openDetail(+b.dataset.i);};
+$("back").onclick=()=>{if(history.state&&history.state.d){history.back();}else closeDetail();};
+$("detail").onclick=e=>{if(e.target.id==="detail")$("back").click();};
+window.addEventListener("popstate",()=>{if(state.open!=null)closeDetail();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.open!=null)$("back").click();});
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("bjc-lang",lang)}catch(e){}applyI18n();};
+applyI18n();
 </script>
 </body>
 </html>
