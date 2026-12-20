@@ -106,7 +106,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;h
 .route .tr{font-size:11px;background:var(--soft);border:1px dashed #C9D2E4;border-radius:6px;padding:0 6px;color:var(--mute)}
 .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:700}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:flex}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#3F63B8);border-radius:3px}
 .foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);align-items:center;flex-wrap:wrap}
 .eta{font-weight:700;color:var(--navy)}
@@ -262,7 +262,7 @@ const T = {
   goods:"طبيعة الحمولة",qty:"الكمية",ctype:"نوع الحاوية",carrier:"الناقل",vessel:{sea:"الباخرة",air:"رقم الرحلة",road:"الشاحنة"},
   pol:{sea:"ميناء الشحن",air:"مطار الشحن",road:"نقطة الانطلاق"},pod:{sea:"ميناء التفريغ",air:"مطار الوصول",road:""},
   transit:"بلد الترانزيت",border:"المعبر العراقي",dest:"الوجهة النهائية",etd:"تاريخ المغادرة",eta:"الوصول المتوقع",updated:"آخر تحديث",cnos:"أرقام الحاويات",
-  daysLeft:(n,p)=>n>0?`متبقٍ ${n} ${n==1?"يوم":n==2?"يومان":n<=10?"أيام":"يوماً"} للوصول إلى ${p}`:n==0?`الوصول المتوقع اليوم إلى ${p}`:`متأخرة ${-n} ${-n<=10&&-n>2?"أيام":"يوم"} عن موعد الوصول`,
+  daysLeft:(n,p)=>n>0?`متبقٍ ${n==1?"يوم واحد":n==2?"يومان":n<=10?n+" أيام":n+" يوماً"} للوصول إلى ${p}`:n==0?`الوصول المتوقع اليوم إلى ${p}`:`متأخرة ${-n} ${-n<=10&&-n>2?"أيام":"يوم"} عن موعد الوصول`,
   posEst:"موقع تقديري حسب المرحلة والتواريخ",posTeam:"آخر موقع أبلغ به فريقنا",posAuto:s=>`الموقع حسب ${s}`,posNone:"لا يتوفر موقع على الخريطة",
   noEv:"لا توجد مستجدات بعد.",footer:"برق الجنوب للخدمات اللوجستية · بغداد، اليرموك، محلة 614، زقاق 20",
   stage:{booked:"تم الحجز",gate_in:{sea:"دخلت ميناء الشحن",air:"استُلمت في المطار",road:"تم التحميل"},departed:{sea:"أبحرت – في الطريق",air:"أقلعت – في الطريق",road:"انطلقت – في الطريق"},
@@ -434,8 +434,8 @@ function drawMap(s){
   $("poscap").innerHTML=pos?(pos.src==="team"?`${t("posTeam")}${pos.label?": <b>"+esc(pos.label)+"</b>":""}`:pos.src==="auto"?`${esc(t("posAuto")(pos.label))}${pos.time?" · "+fmtDT(pos.time):""}`:t("posEst")):t("posNone");
   if(!window.L){setTimeout(()=>drawMap(s),300);return;}
   if(!map){map=L.map("map",{worldCopyJump:true});
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'}).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
     layers=L.layerGroup().addTo(map);}
   layers.clearLayers();
   const pts=[],ext=[],pol=ll(s.pol),pod=ll(s.pod),bor=ll(s.border),dst=ll(s.dest);
