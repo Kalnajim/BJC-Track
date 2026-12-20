@@ -53,8 +53,11 @@ def build(xlsx):
         bl = fmt(r.get("رقم البوليصة"))
         c["shipments"].append({
             "bl": bl, "containers": fmt(r.get("عدد الحاويات")), "ctype": fmt(r.get("نوع الحاوية")),
-            "pol": fmt(r.get("ميناء الشحن")), "pod": fmt(r.get("ميناء الوصول")),
-            "eta": fmt(r.get("تاريخ الوصول المتوقع")), "status": fmt(r.get("الحالة")),
+            "cnos": [x.strip() for x in fmt(r.get("أرقام الحاويات")).replace("،", ",").split(",") if x.strip()],
+            "goods": fmt(r.get("البضاعة")), "vessel": fmt(r.get("الباخرة")),
+            "pol": fmt(r.get("ميناء الشحن")), "pod": fmt(r.get("ميناء التفريغ")), "dest": fmt(r.get("الوجهة النهائية")),
+            "etd": fmt(r.get("تاريخ الشحن")), "eta": fmt(r.get("تاريخ الوصول المتوقع")),
+            "status": fmt(r.get("الحالة")), "note": fmt(r.get("ملاحظة للزبون")),
             "updated": fmt(r.get("تاريخ آخر تحديث")),
             "events": sorted(events.get(bl, []), key=lambda e: e["date"], reverse=True),
         })

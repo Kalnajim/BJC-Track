@@ -54,7 +54,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer}
 .line i{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
 .line i svg{width:15px;height:15px;fill:#fff}
 .steps{display:flex;padding:14px 18px 4px;gap:4px}
-.step{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.step{flex:1;text-align:center;font-size:10.5px;line-height:1.3;color:var(--mute)}
 .step::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
 .step.done::before{background:var(--navy2)}.step.now::before{background:var(--red)}
 .step.now{color:var(--ink);font-weight:700}
@@ -69,6 +69,9 @@ summary::after{content:"＋"}details[open] summary::after{content:"－"}
 .tl li::before{content:"";position:absolute;right:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy2)}
 .tl li:first-child::before{border-color:var(--red)}
 .tl .d{font-size:12px;color:var(--mute)}.tl .e{font-size:14px}
+.note{margin:4px 18px 8px;padding:10px 12px;border-radius:10px;background:#FFF6DB;border:1px solid #F5D77A;color:#7A5200;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.cn{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 14px;direction:ltr;justify-content:flex-end}
+.cn span{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;letter-spacing:.3px}
 .empty{color:var(--mute);font-size:14px;padding:0 18px 14px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 32px}
 footer a{color:var(--navy);text-decoration:none;direction:ltr;display:inline-block}
@@ -119,8 +122,8 @@ footer a{color:var(--navy);text-decoration:none;direction:ltr;display:inline-blo
 <script>
 const EMBEDDED = /*EMBED*/null;
 const DATA_URL = "shipments.enc.json";
-const STAGES = ["تم الحجز","في ميناء الشحن","في البحر","وصلت ميناء الوصول","قيد التخليص","تم التسليم"];
-const STATUS_CLASS = {"تم التسليم":"s-ok","متأخرة":"s-bad","قيد التخليص":"s-warn","وصلت ميناء الوصول":"s-warn"};
+const STAGES = ["تم الحجز","في البحر","وصلت ميناء التفريغ","نقل بري","في المنفذ الحدودي","قيد التخليص","تم التسليم"];
+const STATUS_CLASS = {"تم التسليم":"s-ok","متأخرة":"s-bad","قيد التخليص":"s-warn","في المنفذ الحدودي":"s-warn"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = c => c.replace(/[\s\-_]+/g,"").toUpperCase();
@@ -156,6 +159,7 @@ function fmtDate(d){
   return isNaN(t) ? d : t.toLocaleDateString("ar-IQ", {year:"numeric", month:"long", day:"numeric"});
 }
 
+const truckIcon = '<svg viewBox="0 0 24 24"><path d="M2 6h12v9H2zm13 3h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
 const shipIcon = '<svg viewBox="0 0 24 24"><path d="M3 13h18l-2.5 6.5H5.5zM6 12V7h5v5zm6 0V5h6v7z"/></svg>';
 
 function render(c, generated){
@@ -174,7 +178,9 @@ function render(c, generated){
     const idx = STAGES.indexOf(x.status);
     const at = idx >= 0 ? idx : 2;
     const late = x.status === "متأخرة";
-    const pos = 6 + (at / (STAGES.length - 1)) * 88;
+    const land = x.dest && at >= 3;
+    const pos = land ? 6 + ((at - 3) / 3) * 88 : 6 + (Math.min(at, 2) / (x.dest ? 2 : STAGES.length - 1)) * 88;
+    const icon = `<i style="right:${pos}%">${land ? truckIcon : shipIcon}</i>`;
     const steps = STAGES.map((st,i) => `<div class="step ${i < at || (i===at && x.status==="تم التسليم") ? "done" : i === at ? "now" : ""}">${st}</div>`).join("");
     const ev = (x.events || []).map(e => `<li><div class="d">${esc(fmtDate(e.date))}${e.place ? " · " + esc(e.place) : ""}</div><div class="e">${esc(e.event)}</div></li>`).join("");
     return `<article class="ship">
@@ -184,15 +190,20 @@ function render(c, generated){
       </div>
       <div class="route">
         <div class="port"><small>ميناء الشحن</small>${esc(x.pol || "—")}</div>
-        <div class="line"><i style="right:${pos}%">${shipIcon}</i></div>
-        <div class="port" style="text-align:left"><small>ميناء الوصول</small>${esc(x.pod || "—")}</div>
+        <div class="line">${land ? "" : icon}</div>
+        <div class="port" style="text-align:left"><small>ميناء التفريغ</small>${esc(x.pod || "—")}</div>${x.dest ? `<div class="line">${land ? icon : ""}</div><div class="port" style="text-align:left"><small>الوجهة</small>${esc(x.dest)}</div>` : ""}
       </div>
+      ${x.note ? `<div class="note"><span>⚠︎</span><span>${esc(x.note)}</span></div>` : ""}
       ${late ? "" : `<div class="steps">${steps}</div>`}
       <div class="meta">
         <div>الحاويات<b><span dir="ltr">${esc(x.containers || "—")}${x.ctype ? " × " + esc(x.ctype) : ""}</span></b></div>
-        <div>الوصول المتوقع<b>${esc(fmtDate(x.eta))}</b></div>
+        ${x.goods ? `<div style="grid-column:1/-1">البضاعة<b>${esc(x.goods)}</b></div>` : ""}
+        ${x.vessel ? `<div>الباخرة<b dir="ltr" style="text-align:right">${esc(x.vessel)}</b></div>` : ""}
+        ${x.etd ? `<div>تاريخ الشحن<b>${esc(fmtDate(x.etd))}</b></div>` : ""}
+        ${x.eta ? `<div>الوصول المتوقع<b>${esc(fmtDate(x.eta))}</b></div>` : ""}
         <div>آخر تحديث<b>${esc(fmtDate(x.updated))}</b></div>
       </div>
+      ${(x.cnos||[]).length ? `<details><summary>أرقام الحاويات (${x.cnos.length})</summary><div class="cn">${x.cnos.map(n=>`<span>${esc(n)}</span>`).join("")}</div></details>` : ""}
       <details ${x.status !== "تم التسليم" ? "open" : ""}>
         <summary>مسار الشحنة وآخر المستجدات</summary>
         ${ev ? `<ul class="tl">${ev}</ul>` : `<p class="empty">لا توجد مستجدات بعد.</p>`}
