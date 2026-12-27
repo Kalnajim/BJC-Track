@@ -157,7 +157,7 @@ def build(xlsx, auto=None):
         cust = norm(col(r, "كود الزبون") or "")
         if not cust or cust not in customers: continue
         if fmt(col(r, "تظهر على الموقع")) == "لا": continue
-        bl, booking = fmt(col(r, "رقم البوليصة")), fmt(col(r, "رقم الحجز"))
+        bl, booking = fmt(col(r, "رقم البوليصة")), fmt(col(r, "الرقم المرجعي") or col(r, "رقم الحجز"))
         mode = MODE_KEYS.get(fmt(col(r, "طريقة الشحن")), "sea")
         pol, pod = place(col(r, "ميناء/مطار الشحن")), place(col(r, "ميناء/مطار التفريغ"))
         border, dest, cur = place(col(r, "المعبر العراقي")), place(col(r, "الوجهة النهائية")), place(col(r, "الموقع الحالي"))

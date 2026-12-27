@@ -251,13 +251,13 @@ const T = {
   m_sea:"شحن بحري",m_air:"شحن جوي",m_road:"شحن بري",codeLabel:"رمز الدخول الخاص بك",show:"عرض الشحنات",
   hint:"لا تملك رمزاً؟ تواصل معنا على 07859706050 أو info@barqj.com",
   f1:"الشحنة على الخريطة",f1s:"سفينة أو طائرة أو شاحنة، مع مسار الرحلة",f2:"خط سير الإجراءات",f2s:"مراحل التخليص الجمركي حتى الإفراج",f3:"تحديث تلقائي",f3s:"كل ساعتين للجوي، وكل 4 ساعات للبحري والبري",
-  logout:"خروج",byMode:"حسب طريقة الشحن",volume:"حجم الشحنات",search:"ابحث برقم البوليصة أو الحجز أو الحاوية أو الحمولة",allCust:"كل الزبائن",
+  logout:"خروج",byMode:"حسب طريقة الشحن",volume:"حجم الشحنات",search:"ابحث برقم البوليصة أو الرقم المرجعي أو الحاوية أو الحمولة",allCust:"كل الزبائن",
   k_all:"كل الشحنات",k_booked:"قيد الحجز",k_transit:"في الطريق",k_port:"وصلت / قيد التخليص",k_out:"باتجاه المخزن",k_done:"تم التسليم",
   containers:"حاوية",pallets:"باليت",packages:"طرد",weight:"كغم",shipCount:"شحنة",
   kindGroup:"مجموعة",kindStaff:"لوحة الموظفين",kindCustomer:"زبون",synced:"آخر تحديث للبيانات",
   results:n=>`${n} شحنة`,noRes:"لا توجد شحنات مطابقة.",wrong:"الرمز غير صحيح. تأكد منه أو تواصل معنا.",fail:"تعذّر تحميل البيانات حالياً، حاول بعد قليل.",
   searching:"جارٍ البحث…",short:"الرجاء إدخال الرمز كاملاً.",
-  bl:"رقم البوليصة",booking:"رقم الحجز",track:"خط سير الشحنة",procs:"خط سير الإجراءات",details:"تفاصيل الشحنة",updates:"آخر المستجدات",
+  bl:{sea:"رقم الحجز / البوليصة",air:"رقم البوليصة الجوية",road:"رقم بوليصة النقل CMR"},booking:"الرقم المرجعي (Job No.)",track:"خط سير الشحنة",procs:"خط سير الإجراءات",details:"تفاصيل الشحنة",updates:"آخر المستجدات",
   all:"الكل",tShip:"الشحنة",tProc:"الإجراءات",auto:"تلقائي",wt:"الوزن (كغم)",
   goods:"طبيعة الحمولة",qty:"الكمية",ctype:"نوع الحاوية",carrier:"الناقل",vessel:{sea:"الباخرة",air:"رقم الرحلة",road:"الشاحنة"},
   pol:{sea:"ميناء الشحن",air:"مطار الشحن",road:"نقطة الانطلاق"},pod:{sea:"ميناء التفريغ",air:"مطار الوصول",road:""},
@@ -272,13 +272,13 @@ const T = {
   m_sea:"Sea freight",m_air:"Air freight",m_road:"Road freight",codeLabel:"Your access code",show:"View shipments",
   hint:"No code yet? Contact us on +964 785 970 6050 or info@barqj.com",
   f1:"Shipment on the map",f1s:"Vessel, aircraft or truck, with its route",f2:"Clearance track",f2s:"Every customs step through release",f3:"Automatic updates",f3s:"Every 2 hours for air, every 4 hours for sea and road",
-  logout:"Sign out",byMode:"By transport mode",volume:"Volume",search:"Search by B/L, booking, container or cargo",allCust:"All customers",
+  logout:"Sign out",byMode:"By transport mode",volume:"Volume",search:"Search by B/L / AWB, reference, container or cargo",allCust:"All customers",
   k_all:"All shipments",k_booked:"Booked",k_transit:"In transit",k_port:"Arrived / clearance",k_out:"Out for delivery",k_done:"Delivered",
   containers:"Containers",pallets:"Pallets",packages:"Packages",weight:"kg",shipCount:"Shipments",
   kindGroup:"Group",kindStaff:"Staff dashboard",kindCustomer:"Customer",synced:"Data updated",
   results:n=>`${n} shipment${n==1?"":"s"}`,noRes:"No matching shipments.",wrong:"Invalid code. Please check it or contact us.",fail:"Couldn't load data right now. Please try again shortly.",
   searching:"Searching…",short:"Please enter the full code.",
-  bl:"B/L number",booking:"Booking no.",track:"Shipment journey",procs:"Clearance track",details:"Shipment details",updates:"Latest updates",
+  bl:{sea:"Booking / B/L no.",air:"Air waybill (AWB)",road:"CMR no."},booking:"Reference (Job No.)",track:"Shipment journey",procs:"Clearance track",details:"Shipment details",updates:"Latest updates",
   all:"All",tShip:"Shipment",tProc:"Clearance",auto:"Auto",wt:"Weight (kg)",
   goods:"Cargo",qty:"Quantity",ctype:"Container type",carrier:"Carrier",vessel:{sea:"Vessel",air:"Flight",road:"Truck"},
   pol:{sea:"Port of loading",air:"Origin airport",road:"Origin"},pod:{sea:"Port of discharge",air:"Destination airport",road:""},
@@ -391,7 +391,7 @@ function card(s,i){
   const n=daysTo(s.eta),q=[s.qty,lang==="ar"?s.pack:s.pack_en,s.ctype].filter(Boolean).join(" ");
   return `<button class="ship" data-i="${i}">
     <div class="st"><div class="mi ${s.mode}">${icon(s.mode)}</div>
-      <div class="idn"><small>${esc(s.cname?((lang==="en"&&s.cname_en)||s.cname):(s.bl?t("bl"):t("booking")))}</small><b class="ltr" style="text-align:start">${esc(s.bl||s.booking)}</b></div>
+      <div class="idn"><small>${esc(s.cname?((lang==="en"&&s.cname_en)||s.cname):(s.bl?pick(T[lang].bl,s.mode):t("booking")))}</small><b class="ltr" style="text-align:start">${esc(s.bl||s.booking)}</b></div>
       <span class="pill ${pillClass(s)}">${esc(stageLabel(s.stage,s.mode))}</span></div>
     <div class="route">${routeHtml(s)}</div>
     ${s.note?`<div class="notebar">⚠︎ <span>${esc(nt(s))}</span></div>`:""}
@@ -462,7 +462,7 @@ function openDetail(i,keep){
   const st=stepsFor(s),cur=st.indexOf(s.stage),fin=s.stage==="delivered";
   const steps=st.map((k,j)=>{
     let sub="";
-    if(k==="booked"&&s.booking)sub=`${t("booking")}: <span class="ltr">${esc(s.booking)}</span>`;
+    if(k==="booked"&&s.bl)sub=`${pick(T[lang].bl,s.mode)}: <span class="ltr">${esc(s.bl)}</span>`;
     else if(k==="gate_in")sub=esc(pn(s.pol));
     else if(k==="departed"&&s.etd)sub=fmtDate(s.etd);
     else if(k==="arrived")sub=esc(pn(s.pod))+(s.eta&&j>cur?` · ${t("eta")} ${fmtDate(s.eta)}`:"");
@@ -473,7 +473,7 @@ function openDetail(i,keep){
   const pc=PROC_ORDER.indexOf(s.proc),rel=s.proc==="released";
   const procs=PROC_ORDER.slice(1).map((k,j)=>{const jj=j+1,dn=jj<pc||(rel&&jj===pc);return `<li class="${dn?"done":jj===pc?"now":""}"><span class="c">${dn?"✓":jj}</span><span>${esc(T[lang].proc[k])}</span></li>`;}).join("");
   const q=[s.qty,lang==="ar"?s.pack:s.pack_en].filter(Boolean).join(" ");
-  const inf=[[t("bl"),s.bl,1],[t("booking"),s.booking,1],[t("goods"),gd(s)],[t("qty"),q],[t("ctype"),s.ctype,1],[pick(T[lang].vessel,s.mode),s.vessel,1],[t("carrier"),s.carrier,1],
+  const inf=[[pick(T[lang].bl,s.mode),s.bl,1],[t("booking"),s.booking,1],[t("goods"),gd(s)],[t("qty"),q],[t("ctype"),s.ctype,1],[pick(T[lang].vessel,s.mode),s.vessel,1],[t("carrier"),s.carrier,1],
     [pick(T[lang].pol,s.mode),pn(s.pol)],[pick(T[lang].pod,s.mode),s.mode!=="road"?pn(s.pod):""],[t("transit"),tc(s)],[t("border"),pn(s.border)],[t("dest"),pn(s.dest)],
     [t("etd"),s.etd&&fmtDate(s.etd)],[t("eta"),s.eta&&fmtDate(s.eta)],[t("updated"),fmtDate(s.updated)],[t("wt"),s.weight&&Number(s.weight).toLocaleString("en-US")]]
     .filter(([l,v])=>l&&v).map(([l,v,ltr])=>`<div>${esc(l)}<b class="${ltr?"ltr":""}" style="text-align:start">${esc(v)}</b></div>`).join("");
