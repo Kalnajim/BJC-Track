@@ -307,7 +307,7 @@ const icon=m=>`<svg viewBox="0 0 24 24"><use href="#i-${m}"/></svg>`;
 const arrow=()=>`<span class="ar">${lang==="ar"?"←":"→"}</span>`;
 const loc=()=>lang==="ar"?"ar-IQ-u-nu-latn":"en-GB";
 function fmtDate(d){if(!d)return "—";const x=new Date(d.length<=10?d+"T00:00:00":d);if(isNaN(x))return d;return x.toLocaleDateString(loc(),{year:"numeric",month:"short",day:"numeric"});}
-function fmtDT(d){if(!d)return "";const x=new Date(d);if(isNaN(x))return d;return x.toLocaleString(loc(),{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function fmtDT(d){if(!d)return "";const x=new Date(d);if(isNaN(x))return d;return x.toLocaleString(loc(),{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Baghdad"})+(lang==="en"?" (Baghdad)":" بتوقيت بغداد");}
 function daysTo(d){if(!d)return null;const x=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((x-n)/864e5);}
 
 const state={data:null,filter:"all",mode:null,q:"",cust:"",open:null,generated:""};
