@@ -340,7 +340,7 @@ async function decryptFor(code,data){
 
 function stepsFor(s){
   const st=["booked","gate_in","departed"];
-  const hub=s.transit&&!s.border&&s.mode!=="road";
+  const hub=s.transit&&!s.border&&s.mode==="air";
   if(hub)st.push("transit");
   if(s.mode!=="road")st.push("arrived");
   if(s.transit&&!hub)st.push("transit");
